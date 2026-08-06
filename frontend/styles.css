@@ -1,0 +1,153 @@
+:root {
+    --primary: #0d9488;
+    --primary-dark: #0f766e;
+    --accent: #f0fdfa;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --border: #e2e8f0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container { max-width: 480px; margin: 0 auto; padding: 20px; }
+
+header {
+    background: linear-gradient(135deg, #0f766e, #0d9488 55%, #14b8a6);
+    color: white;
+    padding: 30px 20px 34px;
+    text-align: center;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 8px 24px rgba(13, 148, 136, 0.25);
+}
+
+header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.2px; }
+header p { font-size: 13px; opacity: 0.9; margin-top: 5px; }
+
+.card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 22px;
+    margin-top: 16px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--border);
+}
+
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; margin-top: 14px; }
+label:first-child { margin-top: 0; }
+
+input, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--bg);
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 18px;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease;
+}
+
+button:active { background: var(--primary-dark); transform: scale(0.98); }
+button.secondary { background: #e2e8f0; color: var(--text); }
+button.danger { background: var(--danger); }
+button.small { width: auto; padding: 9px 16px; font-size: 13px; margin-top: 0; border-radius: 10px; }
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.slot-btn {
+    padding: 10px 6px;
+    background: var(--accent);
+    color: var(--primary-dark);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 0;
+    cursor: pointer;
+}
+
+.slot-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
+.slot-btn.taken { background: #f1f5f9; color: #cbd5e1; border-color: var(--border); cursor: not-allowed; text-decoration: line-through; }
+
+.token-display {
+    text-align: center;
+    padding: 24px;
+}
+
+.token-number {
+    font-size: 56px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+}
+
+.slot-time-display {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.token-label { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+.status-waiting { background: #fef3c7; color: #92400e; }
+.status-called { background: #dbeafe; color: #1e40af; }
+.status-completed { background: #dcfce7; color: #166534; }
+
+.queue-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.queue-row:last-child { border-bottom: none; }
+.queue-row-actions { display: flex; gap: 8px; }
+
+.error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; text-align: center; }
+.nav-link { text-align: center; margin-top: 16px; font-size: 13px; color: var(--primary); }
+.hidden { display: none; }
+
+.tab-switch { display: flex; gap: 8px; margin-bottom: 4px; }
+.tab-switch button { margin-top: 0; background: var(--border); color: var(--text); }
+.tab-switch button.active { background: var(--primary); color: white; }

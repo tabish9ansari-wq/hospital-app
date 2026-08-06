@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Hospital Queue</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+</head>
+<body>
+    <header>
+        <h1 id="header-title">🏥 Hospital Queue</h1>
+        <p id="header-subtitle">Apni line ka number, apne phone mein</p>
+    </header>
+
+    <div class="container">
+
+        <!-- ============ SERVER URL SETUP (first time only) ============ -->
+        <div id="view-server-setup" class="card hidden">
+            <p style="margin-bottom:10px; color:var(--muted); font-size:13px;">Pehli baar setup: apna backend server URL daalo</p>
+            <label>Server URL</label>
+            <input type="text" id="input-server-url" placeholder="https://your-backend.onrender.com">
+            <button onclick="saveServerUrl()">Save aur Aage badho</button>
+        </div>
+
+        <!-- ============ HOME: Patient ya Admin choose karo ============ -->
+        <div id="view-home" class="card hidden">
+            <button onclick="showView('patient-join')">🎫 Queue mein number lo (Patient)</button>
+            <button class="secondary" onclick="showView('patient-history')">📋 Meri Purani Visits</button>
+            <button class="secondary" onclick="showView('admin-login')">🔐 Hospital Admin Login</button>
+        </div>
+
+        <!-- ============ PATIENT: Hospital ID + Doctor choose karke join karo ============ -->
+        <div id="view-patient-join" class="card hidden">
+            <label>Hospital ID</label>
+            <input type="number" id="input-hospital-id" placeholder="Hospital ne jo ID di ho">
+            <button class="small secondary" onclick="loadDoctorsForPatient()" style="width:100%; margin-top:10px;">Doctors dikhaao</button>
+
+            <div id="doctor-select-wrap" class="hidden">
+                <label>Doctor chuno</label>
+                <select id="select-doctor" onchange="loadSlotsForPatient()"></select>
+
+                <label>Time slot chuno</label>
+                <div id="slot-grid" class="slot-grid"></div>
+                <div id="selected-slot-label" class="slot-time-display"></div>
+
+                <label>Aapka naam</label>
+                <input type="text" id="input-patient-name" placeholder="Poora naam">
+
+                <label>Phone number</label>
+                <input type="tel" id="input-patient-phone" placeholder="10-digit mobile number">
+
+                <button onclick="joinQueue()">Appointment Book Karo</button>
+            </div>
+            <div id="patient-join-error" class="error-msg"></div>
+            <p class="nav-link" onclick="showView('home')">← Wapas</p>
+        </div>
+
+        <!-- ============ PATIENT: Token + live status ============ -->
+        <div id="view-patient-status" class="card hidden">
+            <div class="token-display">
+                <div class="token-number" id="status-token">-</div>
+                <div class="token-label">Aapka Token Number</div>
+                <div class="slot-time-display" id="status-slot-time"></div>
+                <div class="status-badge" id="status-badge">waiting</div>
+            </div>
+            <div class="card" style="background:var(--bg); text-align:center; margin-top:10px;">
+                <div id="status-people-ahead" style="font-size:15px;"></div>
+            </div>
+            <button class="secondary" onclick="refreshStatus()">🔄 Refresh Status</button>
+            <p class="nav-link" onclick="showView('home')">← Home par jao</p>
+        </div>
+
+        <!-- ============ PATIENT: Purani visits history ============ -->
+        <div id="view-patient-history" class="card hidden">
+            <label>Apna phone number daalo</label>
+            <input type="tel" id="history-phone" placeholder="10-digit mobile number">
+            <button onclick="loadPatientHistory()">Dekho</button>
+            <div id="history-list" style="margin-top:14px;"></div>
+            <p class="nav-link" onclick="showView('home')">← Wapas</p>
+        </div>
+
+        <!-- ============ ADMIN: Login / Register ============ -->
+        <div id="view-admin-login" class="card hidden">
+            <div class="tab-switch">
+                <button id="tab-login" class="active" onclick="switchAdminTab('login')">Login</button>
+                <button id="tab-register" onclick="switchAdminTab('register')">Naya Hospital</button>
+            </div>
+
+            <div id="admin-register-fields" class="hidden">
+                <label>Hospital ka naam</label>
+                <input type="text" id="reg-name" placeholder="e.g. City Care Hospital">
+                <label>Address</label>
+                <input type="text" id="reg-address" placeholder="Address">
+                <label>Phone</label>
+                <input type="text" id="reg-phone" placeholder="Contact number">
+            </div>
+
+            <label>Email</label>
+            <input type="email" id="admin-email" placeholder="hospital@example.com">
+            <label>Password</label>
+            <input type="password" id="admin-password" placeholder="Password">
+
+            <button onclick="submitAdminAuth()">Submit</button>
+            <div id="admin-auth-error" class="error-msg"></div>
+            <p class="nav-link" onclick="showView('home')">← Wapas</p>
+        </div>
+
+        <!-- ============ ADMIN: Dashboard ============ -->
+        <div id="view-admin-dashboard" class="card hidden">
+            <p style="font-size:13px; color:var(--muted);">Hospital ID: <b id="dash-hospital-id"></b> (patients ko yahi ID do)</p>
+
+            <label>Naya Doctor add karo</label>
+            <input type="text" id="new-doctor-name" placeholder="Doctor ka naam">
+            <button class="small" onclick="addDoctor()" style="width:100%; margin-top:8px;">+ Doctor Add Karo</button>
+
+            <label style="margin-top:20px;">Doctor chuno</label>
+            <select id="admin-select-doctor" onchange="onAdminDoctorChange()"></select>
+
+            <div class="card" style="background:var(--bg); margin-top:12px; padding:14px;">
+                <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">Appointment timing set karo</p>
+                <label style="margin-top:0;">Start time</label>
+                <input type="time" id="doctor-work-start">
+                <label>End time</label>
+                <input type="time" id="doctor-work-end">
+                <label>Har slot kitne minute ka</label>
+                <input type="number" id="doctor-slot-duration" min="5" step="5" placeholder="e.g. 15">
+                <button class="small" onclick="saveDoctorSchedule()" style="width:100%; margin-top:10px;">Timing Save Karo</button>
+            </div>
+
+            <div id="admin-queue-list" style="margin-top:14px;"></div>
+
+            <button class="secondary" onclick="logoutAdmin()">Logout</button>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

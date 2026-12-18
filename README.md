@@ -13,6 +13,7 @@
 cd backend
 npm install
 Copy-Item .env.example .env
+npm run setup-db
 ```
 
 3. Open backend/.env and replace JWT_SECRET with a long private random value. Keep DATABASE_MODE=local.

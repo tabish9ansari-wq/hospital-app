@@ -1,16 +1,31 @@
-const { Pool } = require('pg');
+// MediCore database adapter.
+// Local mode uses embedded PostgreSQL (PGlite), so no internet/database account is needed.
+// Cloud mode keeps the existing managed PostgreSQL connection.
 require('dotenv').config();
 
-// PostgreSQL connection pool - reuses connections, better performance
-const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: process.env.DATABASE_URL && process.env.DATABASE_URL.includes('localhost')
-        ? false
-        : { rejectUnauthorized: false } // Supabase/Neon jaise hosted DBs ke liye zaroori
-});
+if ((process.env.DATABASE_MODE || 'local').toLowerCase() === 'local') {
+    const path = require('path');
+    const { PGlite } = require('@electric-sql/pglite');
 
-pool.on('error', (err) => {
-    console.error('Unexpected database error:', err);
-});
+    const dataDir = path.resolve(__dirname, '..', '..', 'data', 'medicore');
+    const database = new PGlite(dataDir);
 
-module.exports = pool;
+    module.exports = {
+        query: (sql, params = []) => database.query(sql, params),
+        end: () => database.close()
+    };
+} else {
+    const { Pool } = require('pg');
+    const pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: process.env.DATABASE_URL && process.env.DATABASE_URL.includes('localhost')
+            ? false
+            : { rejectUnauthorized: false }
+    });
+
+    pool.on('error', (err) => {
+        console.error('Unexpected database error:', err);
+    });
+
+    module.exports = pool;
+}

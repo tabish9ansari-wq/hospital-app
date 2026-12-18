@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
@@ -9,23 +10,35 @@ const queueRoutes = require('./routes/queue');
 const publicRoutes = require('./routes/public');
 
 const app = express();
+app.use(cors());
+app.use(express.json({ limit: '1mb' }));
 
-app.use(cors()); // Frontend kisi bhi domain se call kar sake, isliye sabko allow kiya
-app.use(express.json());
+// Serve the existing MediCore frontend from the same local server.
+// This means staff can open one local address even when the internet is down.
+const frontendPath = path.join(__dirname, '..', 'frontend');
+app.use(express.static(frontendPath));
 
-// Health check - server chal raha hai ya nahi, test karne ke liye
-app.get('/', (req, res) => {
-    res.json({ status: 'Hospital Queue API chal raha hai ✅' });
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'ok',
+        product: 'MediCore HMS',
+        databaseMode: (process.env.DATABASE_MODE || 'local').toLowerCase()
+    });
 });
 
-// Route groups
-app.use('/api/auth', authRoutes);           // Hospital register/login
-app.use('/api/doctors', doctorRoutes);       // Admin: doctors manage karo
-app.use('/api/departments', departmentRoutes); // Admin: departments manage karo
-app.use('/api/queue', queueRoutes);          // Admin: queue manage karo (call/complete)
-app.use('/api/public', publicRoutes);        // Patients: bina login, queue join karo
+app.use('/api/auth', authRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/departments', departmentRoutes);
+app.use('/api/queue', queueRoutes);
+app.use('/api/public', publicRoutes);
+
+app.get('*', (req, res) => {
+    res.sendFile(path.join(frontendPath, 'index.html'));
+});
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`🚀 Server chal raha hai: http://localhost:${PORT}`);
+const HOST = process.env.HOST || '0.0.0.0';
+app.listen(PORT, HOST, () => {
+    console.log(`MediCore HMS ready at http://localhost:${PORT}`);
+    console.log('For other computers on the same hospital LAN, use this laptop/server IP with port ' + PORT);
 });
